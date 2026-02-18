@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, Suspense, useMemo } from "react"
 import { Canvas } from "@react-three/fiber"
-import { Environment } from "@react-three/drei"
+import { Environment, AdaptiveDpr, Bvh } from "@react-three/drei"
 import { EffectComposer, Bloom } from "@react-three/postprocessing"
 
 import { CameraRig } from "./CameraRig"
@@ -16,64 +16,54 @@ export default function Showroom() {
   const [introDone, setIntroDone] = useState(false)
   const [bootStep, setBootStep] = useState(0)
 
-  // FIX: Lock the viewport height and prevent mobile bounce
+  // Memoize performance flags so they don't trigger re-renders
+  const perfConfig = useMemo(() => {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768
+    return {
+      dpr: isMobile ? 1 : [1, 1.5],
+      bloomIntensity: isMobile ? 0.8 : 1.2,
+      bloomRadius: isMobile ? 0.4 : 0.7,
+    }
+  }, [])
+
   useEffect(() => {
     setMounted(true)
-
     const handleVisualViewportResize = () => {
-      // Use the VisualViewport API if available, otherwise fallback to innerHeight
       const vv = window.visualViewport
       const height = vv ? vv.height : window.innerHeight
       document.documentElement.style.setProperty("--vh", `${height * 0.01}px`)
     }
-
     handleVisualViewportResize()
-    
     window.addEventListener("resize", handleVisualViewportResize)
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", handleVisualViewportResize)
-    }
-
-    // Prevent pulling the page down (overscroll) which shows black bars
+    
     document.body.style.overflow = "hidden"
     document.body.style.overscrollBehavior = "none"
 
-    return () => {
-      window.removeEventListener("resize", handleVisualViewportResize)
-      if (window.visualViewport) {
-        window.visualViewport.removeEventListener("resize", handleVisualViewportResize)
-      }
-    }
+    return () => window.removeEventListener("resize", handleVisualViewportResize)
   }, [])
 
-  // Cinematic boot sequence
   useEffect(() => {
-    const steps = [400, 800, 1200, 1600, 2000]
-    steps.forEach((time, i) => {
-      setTimeout(() => setBootStep(i + 1), time)
-    })
-    const finish = setTimeout(() => setIntroDone(true), 2400)
+    const steps = [300, 700, 1100, 1500, 1900]
+    steps.forEach((time, i) => setTimeout(() => setBootStep(i + 1), time))
+    const finish = setTimeout(() => setIntroDone(true), 2200)
     return () => clearTimeout(finish)
   }, [])
 
-  if (!mounted)
-    return <div style={{ background: "#000", width: "100vw", height: "100vh" }} />
+  if (!mounted) return <div style={{ background: "#000", width: "100vw", height: "100vh" }} />
 
   return (
     <div 
       style={{ 
         width: "100vw", 
-        // FIX: Use the dynamic variable to kill black bars
         height: "calc(var(--vh, 1vh) * 100)", 
         position: "fixed", 
-        top: 0,
-        left: 0,
+        inset: 0,
         background: "#000",
         overflow: "hidden",
-        touchAction: "none" // Prevents browser scroll interference
+        touchAction: "none"
       }}
     >
-      {/* ===== INTRO OVERLAY ===== */}
+      {/* ===== INTRO OVERLAY (Unchanged logic, optimized styles) ===== */}
       <div
         style={{
           position: "absolute",
@@ -85,52 +75,56 @@ export default function Showroom() {
           paddingLeft: "8%",
           color: "#00ffff",
           fontFamily: "monospace",
-          letterSpacing: "0.15em",
           zIndex: 20,
           opacity: introDone ? 0 : 1,
-          transition: "opacity 1s ease",
-          pointerEvents: introDone ? "none" : "auto"
+          transition: "opacity 0.8s ease-in-out",
+          pointerEvents: "none"
         }}
       >
-        <div style={{ fontSize: "0.9rem", color: "#666", marginBottom: 20 }}>
-          SYSTEM BOOT v3.4.2
-        </div>
-        {bootStep >= 1 && <div>INITIALIZING CORE...</div>}
-        {bootStep >= 2 && <div>LOADING ENVIRONMENT...</div>}
-        {bootStep >= 3 && <div>MOUNTING 3D MODULES...</div>}
-        {bootStep >= 4 && <div>ACTIVATING INTERFACE...</div>}
-        {bootStep >= 5 && (
-          <div style={{ color: "#ffffff", marginTop: 10 }}>
-            SYSTEM ONLINE
-          </div>
-        )}
+        <div style={{ fontSize: "0.8rem", opacity: 0.5, marginBottom: 15 }}>SYSTEM_BOOT_INIT</div>
+        {bootStep >= 1 && <div>&gt; CORE_READY</div>}
+        {bootStep >= 2 && <div>&gt; ENV_LOADED</div>}
+        {bootStep >= 3 && <div>&gt; MESH_MOUNTED</div>}
+        {bootStep >= 4 && <div style={{ color: "#fff" }}>&gt; UI_ACTIVE</div>}
       </div>
 
       {/* ===== 3D SCENE ===== */}
       <Canvas
         shadows
-        camera={{ fov: 45, near: 0.5, far: 2100, position: [0, 15, 120] }}
-        dpr={[1, 1.5]}
-        // Optimized for mobile performance
+        camera={{ fov: 45, near: 0.5, far: 1500, position: [0, 15, 120] }}
+        dpr={perfConfig.dpr}
         gl={{ 
           powerPreference: "high-performance",
-          antialias: false,
+          antialias: false, 
           stencil: false,
-          depth: true
+          depth: true,
+          alpha: false // Faster rendering for opaque backgrounds
         }}
       >
         <color attach="background" args={["#000000"]} />
 
-        <Suspense fallback={null}>
-          <CameraRig onIndexChange={setCurrentIndex} />
-          <SceneEnvironment />
-          <FloatingPlatform activeIndex={currentIndex} />
-          <TechWall />
-          <Environment preset="night" />
-        </Suspense>
+        {/* Bvh helps with raycasting/interaction performance */}
+        <Bvh firstHitOnly>
+          <Suspense fallback={null}>
+            <CameraRig onIndexChange={setCurrentIndex} />
+            <SceneEnvironment />
+            <FloatingPlatform activeIndex={currentIndex} />
+            <TechWall />
+            {/* Single global environment call */}
+            <Environment preset="night" />
+          </Suspense>
+        </Bvh>
 
-        <EffectComposer disableNormalPass>
-          <Bloom intensity={1.2} luminanceThreshold={0.2} mipmapBlur />
+        {/* Dynamic DPR adjustment based on frame stress */}
+        <AdaptiveDpr pixelated />
+
+        <EffectComposer disableNormalPass multisampling={0}>
+          <Bloom 
+            intensity={perfConfig.bloomIntensity} 
+            luminanceThreshold={0.2} 
+            mipmapBlur 
+            radius={perfConfig.bloomRadius}
+          />
         </EffectComposer>
       </Canvas>
     </div>

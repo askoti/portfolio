@@ -59,7 +59,7 @@ export function AboutCard({ visible }) {
               rounded-2xl p-5 md:p-8 lg:p-10
               transition-transform hover:-translate-y-1
             ">
-              <h3 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
+              <h3 className="text-3xl md:text-3xl lg:text-3xl font-black text-white mb-2">
                 Frontend
               </h3>
               <p className="text-blue-400 font-bold text-md md:text-base lg:text-lg mb-2 uppercase tracking-tight">
@@ -76,7 +76,7 @@ export function AboutCard({ visible }) {
               rounded-2xl p-5 md:p-8 lg:p-10
               transition-transform hover:-translate-y-1
             ">
-              <h3 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
+              <h3 className="text-3xl md:text-3xl lg:text-3xl font-black text-white mb-2">
                 Backend
               </h3>
               <p className="text-green-400 font-bold text-md md:text-base lg:text-lg mb-2 uppercase tracking-tight">

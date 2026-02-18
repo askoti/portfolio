@@ -16,8 +16,8 @@ export function ContactTerminal({ visible }) {
   })
 
   const contacts = [
-    { label: "GITHUB", desc: "Source Code", link: "https://github.com", color: "hover:text-purple-400" },
-    { label: "EMAIL", desc: "Direct Contact", link: "mailto:your@email.com", color: "hover:text-blue-400" },
+    { label: "GITHUB", desc: "Source Code", link: "https://github.com/askoti", color: "hover:text-purple-400" },
+    { label: "EMAIL", desc: "Direct Contact", link: "mailto:kastriootaliiu@gmail.com", color: "hover:text-blue-400" },
     { label: "LINKEDIN", desc: "Professional", link: "#", color: "hover:text-blue-600" },
     { label: "UPWORK", desc: "Freelance", link: "#", color: "hover:text-green-500" }
   ]

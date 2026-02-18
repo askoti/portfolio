@@ -9,7 +9,7 @@ export function ProfileCard({ visible }) {
           className="
             w-full
             flex flex-col md:flex-row
-            items-center md:items-start
+            items-center md:items-center
             justify-center md:justify-between
             gap-8 md:gap-12 lg:gap-16
             py-4 md:py-0
@@ -55,12 +55,12 @@ export function ProfileCard({ visible }) {
               flex-1 flex flex-col
               items-center md:items-start
               text-center md:text-left
-              max-w-xl
+              max-w-3xl
             "
           >
             <span
               className="
-                text-sm sm:text-base md:text-lg lg:text-xl
+                text-sm sm:text-base md:text-lg lg:text-lg
                 font-semibold tracking-[0.15em]
                 text-blue-400/90 uppercase mb-2 md:mb-3
                 drop-shadow-sm

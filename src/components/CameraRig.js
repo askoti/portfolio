@@ -5,10 +5,14 @@ import * as THREE from "three"
 export function CameraRig({ onIndexChange }) {
   const [targetIndex, setTargetIndex] = useState(0)
   const isTransitioning = useRef(false)
+  const lastScrollTime = useRef(0)
   const touchStart = useRef(0)
 
+  // Memoized vectors for zero-allocation frames
   const lerpPos = useRef(new THREE.Vector3(0, 0, 70))
   const lerpLook = useRef(new THREE.Vector3(0, 0, 0))
+  const vTargetP = useMemo(() => new THREE.Vector3(), [])
+  const vTargetL = useMemo(() => new THREE.Vector3(), [])
 
   const shots = useMemo(() => [
     { pos: [0, 0, 55], look: [0, 0, 0] },      
@@ -19,33 +23,46 @@ export function CameraRig({ onIndexChange }) {
   ], [])
 
   useEffect(() => {
-    const handleWheel = (e) => {
-      if (isTransitioning.current) return
+    const changeScene = (direction) => {
+      const now = Date.now()
+      // 1200ms cooldown is the "sweet spot" to prevent double-jumping
+      if (now - lastScrollTime.current < 1200) return
       
       let nextIndex = targetIndex
-      if (e.deltaY > 0 && targetIndex < shots.length - 1) nextIndex++
-      else if (e.deltaY < 0 && targetIndex > 0) nextIndex--
+      if (direction > 0 && targetIndex < shots.length - 1) nextIndex++
+      else if (direction < 0 && targetIndex > 0) nextIndex--
 
       if (nextIndex !== targetIndex) {
         setTargetIndex(nextIndex)
         if (onIndexChange) onIndexChange(nextIndex)
-        isTransitioning.current = true
-        setTimeout(() => (isTransitioning.current = false), 2000)
+        lastScrollTime.current = now
       }
     }
 
-    const handleTouchStart = (e) => (touchStart.current = e.touches[0].clientY)
+    const handleWheel = (e) => {
+      // Ignore tiny micro-scrolls from trackpads
+      if (Math.abs(e.deltaY) < 10) return
+      changeScene(e.deltaY)
+    }
+
+    const handleTouchStart = (e) => {
+      touchStart.current = e.touches[0].clientY
+    }
+
     const handleTouchMove = (e) => {
+      if (e.cancelable) e.preventDefault()
+      
       const deltaY = touchStart.current - e.touches[0].clientY
-      if (Math.abs(deltaY) > 20) {
-        handleWheel({ deltaY })
+      // Higher threshold for mobile swipes (60px) to ensure it's intentional
+      if (Math.abs(deltaY) > 60) { 
+        changeScene(deltaY)
         touchStart.current = e.touches[0].clientY
       }
     }
 
     window.addEventListener("wheel", handleWheel, { passive: true })
     window.addEventListener("touchstart", handleTouchStart, { passive: true })
-    window.addEventListener("touchmove", handleTouchMove, { passive: true })
+    window.addEventListener("touchmove", handleTouchMove, { passive: false })
 
     return () => {
       window.removeEventListener("wheel", handleWheel)
@@ -55,12 +72,14 @@ export function CameraRig({ onIndexChange }) {
   }, [targetIndex, shots.length, onIndexChange])
 
   useFrame((state) => {
-    const targetP = new THREE.Vector3(...shots[targetIndex].pos)
-    const targetL = new THREE.Vector3(...shots[targetIndex].look)
+    const shot = shots[targetIndex]
+    vTargetP.set(...shot.pos)
+    vTargetL.set(...shot.look)
 
-    const lerpFactor = window.innerWidth < 768 ? 0.05 : 0.035
-    lerpPos.current.lerp(targetP, lerpFactor)
-    lerpLook.current.lerp(targetL, lerpFactor)
+    // Smooth lerp factor - looks cinematic but feels responsive
+    const lerpFactor = 0.045
+    lerpPos.current.lerp(vTargetP, lerpFactor)
+    lerpLook.current.lerp(vTargetL, lerpFactor)
 
     state.camera.position.copy(lerpPos.current)
     state.camera.lookAt(lerpLook.current)

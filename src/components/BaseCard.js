@@ -20,7 +20,7 @@ export function BaseCard({ visible, children }) {
         w-[95vw] max-w-[1100px] 
         min-w-[620px] 
         h-auto sm:h-[600px] 
-        bg-white/5 backdrop-blur-xl border border-white/10 
+        bg-black/50 backdrop-blur-base border border-white/10 
         rounded-3xl 
         p-6 sm:p-8 md:p-10
         shadow-2xl 
