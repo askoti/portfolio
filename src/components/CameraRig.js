@@ -15,7 +15,7 @@ export function CameraRig({ onIndexChange }) {
     { pos: [-55, 0, 0], look: [0, 0, 0] },     
     { pos: [0, 0, -55], look: [0, 0, 0] },     
     { pos: [55, 0, 0], look: [0, 0, 0] },      
-    { pos: [0.1, 43, 0.1], look: [0, -10, 0] }
+    { pos: [0, 43, 0], look: [0, -10, 0] }
   ], [])
 
   useEffect(() => {

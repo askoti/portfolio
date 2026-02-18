@@ -1,125 +1,95 @@
-import { Text } from "@react-three/drei"
-import * as THREE from "three"
-import { BaseCard } from "./BaseCard"
+import React from "react";
+import { BaseCard } from "./BaseCard";
 
 export function ProjectsCard({ visible }) {
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768
-
-  // Grid positions
-  const gridX = isMobile ? [-5, 5] : [-6.5, 6.5]
-  const gridY = isMobile ? [2.2, -2.2] : [3.2, -3.2]
-
-  // Font sizes
-  const titleSize = isMobile ? 1.2 : 1.5
-  const projectTitleSize = isMobile ? 0.55 : 0.65
-  const stackSize = isMobile ? 0.36 : 0.42
-  const descSize = isMobile ? 0.30 : 0.36
-  const footerSize = isMobile ? 0.48 : 0.48
+  const projects = [
+    { title: "3D SHOWROOM", stack: "React · Three.js", desc: "Interactive 3D experience with custom shaders." },
+    { title: "E-COMMERCE", stack: "Next.js · Node.js", desc: "High-performance storefront with real-time inventory." },
+    { title: "DATA DASHBOARD", stack: "Django · Python", desc: "Analytical platform for complex visualization." },
+    { title: "SAAS PLATFORM", stack: "TS · Tailwind", desc: "Scalable full-stack app with clean architecture." }
+  ];
 
   return (
-    <BaseCard visible={visible} targetRot={Math.PI} accentColor="#000000">
-      {/* Main Title */}
-      <Text
-        position={[0, isMobile ? 6.0 : 6.8, 0.2]}
-        fontSize={titleSize}
-        color="#ffffff"
-        fontStyle="bold"
-        anchorX="center"
-        anchorY="middle"
-      >
-        FIELD OPERATIONS
-      </Text>
+    <group rotation={[0, Math.PI, 0]} position={[0, 3, 0]}>
+      <BaseCard visible={visible}>
+        <div
+          className="
+            w-full
+            max-w-[170vw] xs:max-w-[94vw]
+            md:max-w-6xl lg:max-w-6xl 
+            mx-auto
+            /* Mobile: Tight padding | Desktop: Generous but contained */
+            px-5 md:px-6
+            py-4 md:py-1
+            flex flex-col items-center md:items-start
+            /* Mobile: Very small gap | Desktop: Standard spacing */
+            space-y-4 md:space-y-8
+          "
+        >
+          {/* Header - Scaled down for mobile to save height */}
+          <div className="w-full">
+            <h2 className="
+              text-4xl xs:text-3xl sm:text-4xl md:text-5xl
+              font-black tracking-tighter leading-none
+              bg-gradient-to-r from-white to-white/50
+              bg-clip-text text-transparent
+              mb-1 md:mb-1
+            ">
+              FIELD OPERATIONS
+            </h2>
+            <p className="text-blue-400 text-[14px] md:text-sm font-bold uppercase tracking-[0.2em] opacity-80">
+              Selected Works · 2023–2026
+            </p>
+          </div>
 
-      {/* 2x2 Project Grid */}
-      <group position={[0, isMobile ? -0.3 : -0.5, 0]}>
-        {[0, 1, 2, 3].map((i) => {
-          const x = gridX[i % 2]
-          const y = gridY[i < 2 ? 0 : 1]
-
-          return (
-            <group key={i} position={[x, y, 0]}>
-              {/* Subtle card background */}
-              <mesh position={[0, 0, -0.05]}>
-                <planeGeometry args={[isMobile ? 8 : 11.5, isMobile ? 3.8 : 5.2]} />
-                <meshBasicMaterial 
-                  color="#111111" 
-                  transparent 
-                  opacity={0.25} 
-                  side={THREE.DoubleSide}
-                />
-              </mesh>
-
-              {/* Thin wireframe border */}
-              <mesh position={[0, 0, 0]}>
-                <planeGeometry args={[isMobile ? 8.05 : 11.6, isMobile ? 3.85 : 5.3]} />
-                <meshBasicMaterial 
-                  color="#444444" 
-                  transparent 
-                  opacity={0.15} 
-                  wireframe={true}
-                />
-              </mesh>
-
-              {/* Project Title */}
-              <Text
-                position={[0, isMobile ? 0.9 : 1.2, 0.2]}
-                fontSize={projectTitleSize}
-                color="#ffffff"
-                fontStyle="bold"
-                anchorX="center"
-                anchorY="middle"
+          {/* 2x2 Grid - Tightened for mobile */}
+          <div className="grid grid-cols-2 gap-3 md:gap-6 w-full">
+            {projects.map((project, i) => (
+              <div 
+                key={i} 
+                className="
+                  group relative 
+                  bg-white/[0.03] backdrop-blur-md 
+                  border border-white/10 
+                  p-10 xs:p-4 md:p-3 
+                  rounded-xl md:rounded-2xl 
+                  transition-all duration-500 
+                  hover:bg-white/[0.08] hover:border-blue-500/40
+                "
               >
-                PROJECT {i + 1}
-              </Text>
+                {/* Index - Hidden on small mobile to save space */}
+                <span className="hidden xs:block absolute top-2 right-3 text-[12px] md:text-xs font-mono text-gray-600">
+                  0{i + 1}
+                </span>
 
-              {/* Tech Stack */}
-              <Text
-                position={[0, isMobile ? 0.2 : 0.1, 0.2]}
-                fontSize={stackSize}
-                color="#dddddd"
-                anchorX="center"
-                anchorY="middle"
-              >
-                {i === 0 && "React · Three.js · Blender"}
-                {i === 1 && "Next.js · Node.js · PostgreSQL"}
-                {i === 2 && "Django · Python · Pandas"}
-                {i === 3 && "TypeScript · Tailwind · Docker"}
-              </Text>
+                <h3 className="text-md xs:text-base md:text-2xl font-black text-white mb-0.5 md:mb-2 group-hover:text-blue-400 transition-colors">
+                  {project.title}
+                </h3>
+                
+                <p className="text-blue-400/90 text-[14px] md:text-xs font-bold uppercase mb-1 md:mb-3">
+                  {project.stack}
+                </p>
+                
+                <p className="text-gray-400 text-[13px] xs:text-xs md:text-lg font-light leading-tight md:leading-snug italic line-clamp-2 md:line-clamp-none">
+                  {project.desc}
+                </p>
 
-              {/* Short Description */}
-              <Text
-                position={[0, isMobile ? -0.6 : -1.0, 0.2]}
-                fontSize={descSize}
-                color="#cccccc"
-                maxWidth={isMobile ? 7 : 10}
-                textAlign="center"
-                anchorX="center"
-                anchorY="middle"
-                lineHeight={1.3}
-              >
-                Interactive 3D experience / E-commerce frontend / Data dashboard / Full-stack SaaS
-              </Text>
+                {/* Desktop-only Action Link to keep mobile height low */}
+                <div className="hidden md:flex items-center gap-3 mt-4 text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-white transition-all">
+                  <div className="w-4 h-[1px] bg-white/20 group-hover:w-10 group-hover:bg-blue-400 transition-all duration-500" />
+                  <span>Explore</span>
+                </div>
+              </div>
+            ))}
+          </div>
 
-              {/* === PLACEHOLDER for IMAGE & BACKLINK === */}
-              <group position={[0, isMobile ? -1.5 : -2.0, 0]}>
-                {/* Add image mesh or textured plane here */}
-                {/* Add clickable link / button here */}
-              </group>
-            </group>
-          )
-        })}
-      </group>
-
-      {/* Footer Tagline */}
-      <Text
-        position={[0, isMobile ? -6.2 : -7.2, 0.2]}
-        fontSize={footerSize}
-        color="#aaaaaa"
-        anchorX="center"
-        anchorY="middle"
-      >
-        Selected Works · 2023–2026
-      </Text>
-    </BaseCard>
-  )
+          {/* Simple Footer to close the card visually */}
+          <div className="w-full pt-2 md:pt-6 border-t border-white/5 flex justify-between items-center opacity-40">
+            <span className="text-[14px] md:text-xs font-mono text-white tracking-widest uppercase">System.Ready()</span>
+            <span className="text-[14px] md:text-xs font-mono text-white tracking-widest uppercase">Scaleable_v2.0</span>
+          </div>
+        </div>
+      </BaseCard>
+    </group>
+  );
 }

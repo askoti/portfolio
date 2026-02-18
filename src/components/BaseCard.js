@@ -1,58 +1,42 @@
-import React, { useRef } from "react"
-import { useFrame } from "@react-three/fiber"
-import * as THREE from "three"
+import React from "react"
+import { Html } from "@react-three/drei"
 
-// Shared geometry - moved outside to prevent re-creation
-const glassGeom = new THREE.PlaneGeometry(32, 16)
-
-export function BaseCard({ visible, targetRot, children }) {
-  const groupRef = useRef()
-
-  useFrame((state, delta) => {
-    if (!groupRef.current) return
-
-    const targetY = visible ? 8 : -45
-    const targetScale = visible ? 1 : 0.01
-    
-    // Fixed the lerpSpeed logic for smoother transitions
-    const lerpSpeed = window.innerWidth < 768 ? 4 : 2 
-    const t = 1 - Math.exp(-lerpSpeed * delta)
-
-    groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, targetY, t)
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRot, t)
-    
-    const currentScale = groupRef.current.scale.x
-    const newScale = THREE.MathUtils.lerp(currentScale, targetScale, t)
-    groupRef.current.scale.setScalar(newScale)
-  })
-
+export function BaseCard({ visible, children }) {
   return (
-    <group ref={groupRef} position={[0, visible ? 8 : -45, 0]}>
-      {/* MAIN CARD BACKING */}
-      <mesh geometry={glassGeom}>
-        <meshStandardMaterial
-          color="#050505" // Deep black to match your site preference
-          transparent
-          opacity={0.6}
-          metalness={0.8}
-          roughness={0.2}
-          envMapIntensity={1}
-        />
-      </mesh>
-      
-      {/* BORDER / EDGE (Optional but makes it pop on black backgrounds) */}
-      <mesh geometry={glassGeom} position={[0, 0, -0.01]}>
-        <planeGeometry args={[32.2, 16.2]} />
-        <meshBasicMaterial color="#333333" side={THREE.BackSide} />
-      </mesh>
+    <Html
+      transform // HTML follows 3D rotation
+      distanceFactor={15} // controls "size" in 3D
+      position={[0, 9, 0]}
+      style={{
+        transition: "all 0.8s cubic-bezier(0.4, 0, 0.2, 1)",
+        opacity: visible ? 1 : 0,
+        transform: `scale(${visible ? 1 : 0.5})`,
+        pointerEvents: visible ? "auto" : "none",
+      }}
+    >
+      {/* Glass slab */}
+      <div className="
+        relative
+        w-[95vw] max-w-[1100px] 
+        min-w-[620px] 
+        h-auto sm:h-[600px] 
+        bg-white/5 backdrop-blur-xl border border-white/10 
+        rounded-3xl 
+        p-6 sm:p-8 md:p-10
+        shadow-2xl 
+        flex flex-col md:flex-row 
+        items-center 
+        gap-6 md:gap-12
+        overflow-hidden
+      ">
+        {/* Subtle gradient glow */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
 
-      {/* CHILDREN CONTAINER 
-          We use a slight offset (0.1) so content sits on top of the glass,
-          but we ensure the ProfileCard items are staggered further forward.
-      */}
-      <group position={[0, 0, 0.1]}>
-        {children}
-      </group>
-    </group>
+        {/* Content */}
+        <div className="relative z-10 w-full flex flex-col md:flex-row items-center gap-6 md:gap-12">
+          {children}
+        </div>
+      </div>
+    </Html>
   )
 }

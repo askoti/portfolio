@@ -1,185 +1,106 @@
-import React from "react"
-import { Text } from "@react-three/drei"
-import { BaseCard } from "./BaseCard"
+import React from "react";
+import { BaseCard } from "./BaseCard";
 
 export function AboutCard({ visible }) {
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768
-
-  // Font size adjustments for mobile
-  const fontSizes = {
-    mainTitle: isMobile ? 1.6 : 1.5,
-    sectionTitle: isMobile ? 0.85 : 0.7,
-    subHeader: isMobile ? 0.65 : 0.6,
-    body: isMobile ? 0.55 : 0.5,
-    small: isMobile ? 0.5 : 0.47,
-    signature: isMobile ? 0.57 : 0.53,
-  }
-
   return (
-    <BaseCard visible={visible} targetRot={-Math.PI / 2} accentColor="#000000">
-
-      {/* Main Title */}
-      <Text
-        position={[0, 6, 0.2]}
-        fontSize={fontSizes.mainTitle}
-        color="#ffffff"
-        fontStyle="bold"
-        anchorX="center"
-        anchorY="middle"
-      >
-        ENGINEERING APPROACH
-      </Text>
-
-      <Text
-        position={[0, 4.3, 0.2]}
-        fontSize={fontSizes.body}
-        color="#dddddd"
-        maxWidth={18}
-        textAlign="center"
-        lineHeight={1.4}
-        anchorX="center"
-        anchorY="middle"
-      >
-        I design and build scalable web systems with strong focus on
-        performance, clean structure, and long-term maintainability.
-      </Text>
-
-      {/* Architecture Layers */}
-      <group position={[0, -1.3, 0]}>
-        <Text
-          position={[0, 3.8, 0.2]}
-          fontSize={fontSizes.sectionTitle}
-          color="#ffffff"
-          fontStyle="bold"
-          anchorX="center"
-          anchorY="middle"
+    <group rotation={[0, -Math.PI / 2, 0]} position={[0, 3, 0]}>
+      <BaseCard visible={visible}>
+        <div
+          className="
+            w-full
+            max-w-[170vw] xs:max-w-[94vw]
+            /* Desktop Constrain: prevents the text from stretching too wide */
+            md:max-w-5xl lg:max-w-6xl 
+            mx-auto
+            px-6 md:px-12
+            /* Vertical padding: reduced on desktop to prevent overflow */
+            py-6 md:py-10 lg:py-12
+            flex flex-col items-center md:items-start
+            text-center md:text-left
+            /* Spacing between sections */
+            space-y-6 md:space-y-10
+          "
         >
-          ARCHITECTURE LAYERS
-        </Text>
+          {/* Heading */}
+          <div className="w-full">
+            <h2
+              className="
+                text-4xl xs:text-4xl sm:text-5xl 
+                /* Fixed Desktop Size: 6xl is big enough to be bold but won't overflow */
+                md:text-6xl lg:text-7xl
+                font-black tracking-tighter leading-[0.9]
+                bg-gradient-to-r from-white via-blue-50 to-purple-100/80
+                bg-clip-text text-transparent
+                mb-2 md:mb-4
+              "
+            >
+              ENGINEERING APPROACH
+            </h2>
 
-        {/* Left: Frontend */}
-        <group position={[-5.5, 0, 0]}>
-          <Text
-            position={[0, 2.2, 0.2]}
-            fontSize={fontSizes.subHeader}
-            color="#ffffff"
-            fontStyle="bold"
-            anchorX="center"
-            anchorY="middle"
-          >
-            Frontend
-          </Text>
-          <Text
-            position={[0, 1.4, 0.2]}
-            fontSize={fontSizes.body}
-            color="#dddddd"
-            anchorX="center"
-            anchorY="middle"
-          >
-            React · Next.js · Tailwind CSS
-          </Text>
-          <Text
-            position={[0, 0.0, 0.2]}
-            fontSize={fontSizes.small}
-            color="#cccccc"
-            maxWidth={9}
-            textAlign="center"
-            lineHeight={1.35}
-            anchorX="center"
-            anchorY="middle"
-            fontStyle="italic"
-          >
-            Component-driven UI, optimized rendering,
-            responsive design, API integration,
-            SEO structure.
-          </Text>
-        </group>
+            <p
+              className="
+                text-gray-200/90
+                text-lg sm:text-lg md:text-xl
+                leading-relaxed font-light
+                max-w-2xl
+                mx-auto md:mx-0
+              "
+            >
+              I craft high-performance, scalable web systems engineered for speed today
+              and maintainability tomorrow.
+            </p>
+          </div>
 
-        {/* Right: Backend */}
-        <group position={[5.5, 0, 0]}>
-          <Text
-            position={[0, 2.2, 0.2]}
-            fontSize={fontSizes.subHeader}
-            color="#ffffff"
-            fontStyle="bold"
-            anchorX="center"
-            anchorY="middle"
-          >
-            Backend
-          </Text>
-          <Text
-            position={[0, 1.4, 0.2]}
-            fontSize={fontSizes.body}
-            color="#dddddd"
-            anchorX="center"
-            anchorY="middle"
-          >
-            Node.js · Python · Django
-          </Text>
-          <Text
-            position={[0, 0.0, 0.2]}
-            fontSize={fontSizes.small}
-            color="#cccccc"
-            maxWidth={9}
-            textAlign="center"
-            lineHeight={1.35}
-            anchorX="center"
-            anchorY="middle"
-            fontStyle="italic"
-          >
-            REST APIs, authentication,
-            structured DB design (SQL & MongoDB),
-            scalable logic.
-          </Text>
-        </group>
+          {/* Cards Grid */}
+          <div className="grid grid-cols-2 gap-4 md:gap-8 w-full relative">
+            {/* Frontend */}
+            <div className="
+              relative bg-white/5 backdrop-blur-xl border border-blue-500/20 
+              rounded-2xl p-5 md:p-8 lg:p-10
+              transition-transform hover:-translate-y-1
+            ">
+              <h3 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
+                Frontend
+              </h3>
+              <p className="text-blue-400 font-bold text-md md:text-base lg:text-lg mb-2 uppercase tracking-tight">
+                React · Next.js · Tailwind · Three.js
+              </p>
+              <p className="text-gray-300 text-lg md:text-base lg:text-lg font-light italic leading-snug">
+                Pixel-perfect interfaces. Smooth animations. Component systems built to scale.
+              </p>
+            </div>
 
-        {/* Divider */}
-        <mesh position={[0, 0.8, 0]}>
-          <planeGeometry args={[0.1, 4.5]} />
-          <meshBasicMaterial color="#444444" transparent opacity={0.4} />
-        </mesh>
-      </group>
+            {/* Backend */}
+            <div className="
+              relative bg-white/5 backdrop-blur-xl border border-green-500/20 
+              rounded-2xl p-5 md:p-8 lg:p-10
+              transition-transform hover:-translate-y-1
+            ">
+              <h3 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
+                Backend
+              </h3>
+              <p className="text-green-400 font-bold text-md md:text-base lg:text-lg mb-2 uppercase tracking-tight">
+                Node.js · Python · APIs · DBs
+              </p>
+              <p className="text-gray-300 text-lg md:text-base lg:text-lg font-light italic leading-snug">
+                Secure, efficient services. Clean logic. Systems designed to grow.
+              </p>
+            </div>
+          </div>
 
-      {/* Workflow */}
-      <group position={[0, -5.2, 0]}>
-        <Text
-          position={[0, 1.6, 0.2]}
-          fontSize={fontSizes.sectionTitle}
-          color="#ffffff"
-          fontStyle="bold"
-          anchorX="center"
-          anchorY="middle"
-        >
-          WORKFLOW
-        </Text>
-        <Text
-          position={[0, 0.0, 0.2]}
-          fontSize={fontSizes.body}
-          color="#dddddd"
-          maxWidth={16}
-          textAlign="center"
-          lineHeight={1.4}
-          anchorX="center"
-          anchorY="middle"
-        >
-          Git version control · Dockerized environments ·
-          structured debugging · performance tuning ·
-          automation & modern tooling.
-        </Text>
-
-        {/* Signature */}
-        <Text
-          position={[0, -1.8, 0.2]}
-          fontSize={fontSizes.signature}
-          color="#cccccc"
-          anchorX="center"
-          anchorY="middle"
-          fontStyle="italic"
-        >
-          Clean Code · Structured Systems · Reliable Execution
-        </Text>
-      </group>
-
-    </BaseCard>
-  )
+          {/* Footer */}
+          <div className="w-full pt-4 md:pt-8 border-t border-white/10 flex flex-col items-center space-y-2">
+            <p className="text-pink-400/90 font-bold text-md md:text-lg tracking-widest uppercase">
+              Git · Docker · Testing · CI/CD
+            </p>
+            <div className="flex gap-4 text-[14px] md:text-xs uppercase tracking-[0.3em] text-gray-500 font-bold">
+              <span>Clean Architecture</span>
+              <span className="hidden md:inline">•</span>
+              <span>Performance Driven</span>
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+    </group>
+  );
 }
